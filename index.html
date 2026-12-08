@@ -3748,7 +3748,7 @@ const retNote=t=>{ const x=((t.lastReturn&&t.lastReturn.note)||'').trim(); retur
    Work counts as completed only when it is verified by the Principal, the COO or the POD leader (unchanged rule). */
 const PROOF_MAX=6*1024*1024;
 /* screenshot is required (Mridula, 8 Dec 2026): no skip tick; nothing is said until someone sends without one, then one soft line */
-const PROOF_ASK='Almost there. Please add the WhatsApp or email screenshot so it can be verified quickly.';
+const PROOF_ASK='Almost there. Add the WhatsApp or email screenshot so it can be verified quickly.';
 const rrAny=()=>{ if(S.sheet) renderSheet(); else render(true); };
 async function proofShrink(file){ if(!/^image\//.test(file.type)||/gif$/.test(file.type)) return file;
   try{ const url=URL.createObjectURL(file), img=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=url; });
@@ -9590,7 +9590,7 @@ function openSubWin(pid,k,what,mode){ const p=S.projects[pid], x=mode==='send'&&
 function sheetSubWin(){ const sh=S.sheet, p0=S.projects[sh.id]; if(!p0) return [head('Project','Not found')]; const p={...p0,id:sh.id}, k=sh.k, wd=isWD(k)&&sh.what==='final';
   const back=()=>{ S.sheet={type:'projView',id:p.id,openPh:k}; renderSheet(); }, key='sw:'+p.id+':'+k, can=S.canWrite&&(amApprover()||isProjLead(p));
   const dv=clItems(k).filter(it=>isDeliv(k,it.id)&&!clOf(p,k,it.id).na), withF=dv.filter(it=>filesOf(clOf(p,k,it.id)).length).length;
-  const go=()=>{ const m=subCkMiss(p,key); if(m){ sh.err=m; return renderSheet(); } if(!sh.day||sh.day>today()){ sh.err='Pick the date it went to the client (not in the future).'; return renderSheet(); }
+  const go=()=>{ const m=subCkMiss(p,key); if(m){ sh.err=m===PROOF_ASK?'':m; return renderSheet(); } if(!sh.day||sh.day>today()){ sh.err='Pick the date it went to the client (not in the future).'; return renderSheet(); }
     const hx=sh.mode==='send'?hoOf(p,k):null; if(hx&&hx.day&&sh.day<hx.day){ sh.err='It can’t go to the client before it was handed over ('+fmtD(hx.day)+').'; return renderSheet(); }
     csApply(p,k,sh.what,hx?hx.day:sh.day,subCkRec(p,key),hx?{sent:sh.day,ho:hx}:{}).then(ok=>{ if(!ok) return; if(hx) hoSave(p,k,{st:'sent',sent:sh.day,sentBy:S.uid,sentAt:new Date().toISOString()}).then(()=>back()); else back(); }); };
   if(sh.mode==='ho') return hoSheet(p,k,wd,dv,withF,can,key,back);
